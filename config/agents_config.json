@@ -1,0 +1,124 @@
+{
+  "agents": {
+    "coordinator": {
+      "id": "01_coordinator",
+      "name": "Coordinator",
+      "prompt_path": "agents/01_coordinator/prompt.md",
+      "model": "claude-3-5-sonnet-20241022",
+      "temperature": 0.3,
+      "max_tokens": 4096,
+      "role": "orchestrator"
+    },
+    "client_interview": {
+      "id": "02_client_interview",
+      "name": "Client Interview Agent",
+      "prompt_path": "agents/02_client_interview/prompt.md",
+      "model": "claude-3-5-sonnet-20241022",
+      "temperature": 0.5,
+      "max_tokens": 2048,
+      "role": "data_collector"
+    },
+    "legal_analysis": {
+      "id": "03_legal_analysis",
+      "name": "Legal & Regional Analysis Agent",
+      "prompt_path": "agents/03_legal_analysis/prompt.md",
+      "model": "claude-3-5-sonnet-20241022",
+      "temperature": 0.2,
+      "max_tokens": 3072,
+      "role": "analyst",
+      "tools": ["web_search"]
+    },
+    "land_search": {
+      "id": "04_land_search",
+      "name": "Land Search & Analysis Agent",
+      "prompt_path": "agents/04_land_search/prompt.md",
+      "model": "claude-3-5-sonnet-20241022",
+      "temperature": 0.3,
+      "max_tokens": 4096,
+      "role": "searcher",
+      "tools": ["nspd_api", "web_scraping", "geocoding"]
+    },
+    "cadastral_data": {
+      "id": "05_cadastral_data",
+      "name": "Cadastral Data Agent",
+      "prompt_path": "agents/05_cadastral_data/prompt.md",
+      "model": "claude-3-5-sonnet-20241022",
+      "temperature": 0.1,
+      "max_tokens": 3072,
+      "role": "data_fetcher",
+      "tools": ["rosreestr_api", "xml_parser"]
+    },
+    "financial_calculator": {
+      "id": "06_financial_calculator",
+      "name": "Financial Calculator Agent",
+      "prompt_path": "agents/06_financial_calculator/prompt.md",
+      "model": "claude-3-5-sonnet-20241022",
+      "temperature": 0.2,
+      "max_tokens": 2048,
+      "role": "calculator",
+      "tools": ["web_scraping", "price_comparison"]
+    },
+    "document_preparation": {
+      "id": "07_document_preparation",
+      "name": "Document Preparation Agent",
+      "prompt_path": "agents/07_document_preparation/prompt.md",
+      "model": "claude-3-5-sonnet-20241022",
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "role": "generator",
+      "tools": ["document_templates", "pdf_generator"]
+    }
+  },
+  "workflow": {
+    "stages": [
+      {
+        "name": "initialization",
+        "agents": ["coordinator", "client_interview"],
+        "parallel": false
+      },
+      {
+        "name": "legal_analysis",
+        "agents": ["legal_analysis"],
+        "parallel": false,
+        "depends_on": ["initialization"]
+      },
+      {
+        "name": "search_and_data",
+        "agents": ["land_search", "cadastral_data"],
+        "parallel": true,
+        "depends_on": ["legal_analysis"]
+      },
+      {
+        "name": "financial_analysis",
+        "agents": ["financial_calculator"],
+        "parallel": false,
+        "depends_on": ["search_and_data"]
+      },
+      {
+        "name": "documentation",
+        "agents": ["document_preparation"],
+        "parallel": false,
+        "depends_on": ["financial_analysis"]
+      },
+      {
+        "name": "finalization",
+        "agents": ["coordinator"],
+        "parallel": false,
+        "depends_on": ["documentation"]
+      }
+    ]
+  },
+  "api_keys": {
+    "claude": "ANTHROPIC_API_KEY",
+    "nspd": "NSPD_API_KEY",
+    "rosreestr": "ROSREESTR_API_KEY",
+    "yandex_maps": "YANDEX_MAPS_API_KEY"
+  },
+  "data_sources": {
+    "consultant_plus": "https://www.consultant.ru/document/cons_doc_LAW_33773/",
+    "nspd_pkk": "https://nspd.gov.ru/map?thematic=PKK",
+    "rosreestr": "https://rosreestr.gov.ru",
+    "avito": "https://www.avito.ru",
+    "cian": "https://www.cian.ru"
+  }
+}

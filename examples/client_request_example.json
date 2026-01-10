@@ -1,0 +1,80 @@
+{
+  "example_1": {
+    "purpose": "ИЖС",
+    "region": {
+      "subject": "Московская область",
+      "district": "Истринский"
+    },
+    "area": {
+      "min": 10,
+      "max": 15,
+      "unit": "соток"
+    },
+    "budget": {
+      "max": 500000,
+      "currency": "RUB"
+    },
+    "infrastructure": {
+      "city_distance_km": 50,
+      "road_access": true,
+      "school_nearby": true
+    },
+    "utilities": [
+      "электричество",
+      "вода"
+    ],
+    "benefits": [],
+    "timeline": "2026-Q2"
+  },
+  "example_2": {
+    "purpose": "ЛПХ",
+    "region": {
+      "subject": "Ленинградская область",
+      "district": "Всеволожский"
+    },
+    "area": {
+      "min": 30,
+      "max": 50,
+      "unit": "соток"
+    },
+    "budget": {
+      "max": 1000000,
+      "currency": "RUB"
+    },
+    "infrastructure": {
+      "city_distance_km": 30,
+      "road_access": true
+    },
+    "utilities": [
+      "электричество"
+    ],
+    "benefits": [
+      "многодетная_семья"
+    ],
+    "timeline": "2026-Q3"
+  },
+  "example_3": {
+    "purpose": "Садоводство",
+    "region": {
+      "subject": "Краснодарский край",
+      "district": "Краснодарский"
+    },
+    "area": {
+      "min": 6,
+      "max": 8,
+      "unit": "соток"
+    },
+    "budget": {
+      "max": 300000,
+      "currency": "RUB"
+    },
+    "infrastructure": {
+      "city_distance_km": 20,
+      "road_access": true,
+      "water_nearby": true
+    },
+    "utilities": [],
+    "benefits": [],
+    "timeline": "2026-Q1"
+  }
+}

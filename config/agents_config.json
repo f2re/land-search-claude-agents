@@ -74,37 +74,43 @@
       {
         "name": "initialization",
         "agents": ["coordinator", "client_interview"],
-        "parallel": false
+        "parallel": false,
+        "description": "Инициализация системы и сбор требований клиента"
       },
       {
         "name": "legal_analysis",
         "agents": ["legal_analysis"],
         "parallel": false,
-        "depends_on": ["initialization"]
+        "depends_on": ["initialization"],
+        "description": "Юридический анализ региона и определение льготных условий"
       },
       {
         "name": "search_and_data",
         "agents": ["land_search", "cadastral_data"],
         "parallel": true,
-        "depends_on": ["legal_analysis"]
+        "depends_on": ["legal_analysis"],
+        "description": "Параллельный поиск участков и получение кадастровых данных"
       },
       {
         "name": "financial_analysis",
         "agents": ["financial_calculator"],
         "parallel": false,
-        "depends_on": ["search_and_data"]
+        "depends_on": ["search_and_data"],
+        "description": "Финансовые расчеты и сравнение с рыночными ценами"
       },
       {
         "name": "documentation",
         "agents": ["document_preparation"],
         "parallel": false,
-        "depends_on": ["financial_analysis"]
+        "depends_on": ["financial_analysis"],
+        "description": "Подготовка пакета документов для выкупа"
       },
       {
         "name": "finalization",
         "agents": ["coordinator"],
         "parallel": false,
-        "depends_on": ["documentation"]
+        "depends_on": ["documentation"],
+        "description": "Финализация и составление итогового отчета"
       }
     ]
   },
@@ -120,5 +126,11 @@
     "rosreestr": "https://rosreestr.gov.ru",
     "avito": "https://www.avito.ru",
     "cian": "https://www.cian.ru"
+  },
+  "settings": {
+    "max_retries": 3,
+    "timeout_seconds": 120,
+    "log_level": "INFO",
+    "save_intermediate_results": true
   }
 }

@@ -1,0 +1,57 @@
+{
+  "template": true,
+  "candidate_id": null,
+  "object_type": null,
+  "cadastral_number": null,
+  "address_or_location": null,
+  "area": {
+    "value": null,
+    "unit": "м²"
+  },
+  "geometry": {
+    "crs": null,
+    "coordinate_order": null,
+    "coordinates": null
+  },
+  "category": null,
+  "permitted_use": null,
+  "ownership_status": "unknown",
+  "availability_status": "needs_verification",
+  "rights_status": "unknown",
+  "boundaries": {
+    "registered_in_egrn": null,
+    "source_ids": []
+  },
+  "cadastral_value": {
+    "amount_rub": null,
+    "determined_at": null,
+    "effective_from": null,
+    "source_ids": []
+  },
+  "restrictions_checked": [],
+  "unverified_checks": [
+    "Права",
+    "Границы",
+    "ВРИ и ПЗЗ",
+    "ЗОУИТ",
+    "Законный доступ",
+    "Возможность предоставления"
+  ],
+  "procedure": {
+    "route": null,
+    "status": "unverified",
+    "authority": null,
+    "basis": null,
+    "source_ids": []
+  },
+  "price": {
+    "method": null,
+    "purchase_rate_percent": null,
+    "amount_rub": null,
+    "status": "unverified",
+    "source_ids": []
+  },
+  "sources": [],
+  "blockers": [],
+  "next_actions": []
+}

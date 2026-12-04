@@ -1,7 +1,5 @@
-"""
-Оркестратор многоагентной системы
-"""
+"""Offline planning utilities for agent environments."""
 
-from .agent_system import AgentOrchestrator
+from .agent_system import WorkflowPlanner
 
-__all__ = ['AgentOrchestrator']
+__all__ = ["WorkflowPlanner"]

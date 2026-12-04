@@ -1,104 +1,58 @@
 #!/usr/bin/env python3
-"""
-Точка входа для системы поиска земельных участков
-"""
+"""Offline validation and planning. This CLI does not execute agents or search land."""
 
-import asyncio
+import argparse
 import json
-import logging
+import sys
 from pathlib import Path
-from datetime import datetime
-from orchestrator.agent_system import AgentOrchestrator
 
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
+from orchestrator import WorkflowPlanner
+from utils.file_utils import load_json, save_json
+from utils.validators import validate_client_request
 
 
-def save_results(results: dict, output_dir: str = "output"):
-    """Сохранение результатов в файл"""
-    output_path = Path(output_dir)
-    output_path.mkdir(exist_ok=True)
-    
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    filename = output_path / f"search_results_{timestamp}.json"
-    
-    with open(filename, 'w', encoding='utf-8') as f:
-        json.dump(results, indent=2, ensure_ascii=False, fp=f)
-    
-    logger.info(f"Результаты сохранены в: {filename}")
-    return str(filename)
-
-
-async def main():
-    """
-    Главная функция запуска системы
-    """
-    logger.info("="*60)
-    logger.info("🏞️  Land Search Claude Agents - Система поиска земельных участков")
-    logger.info("="*60)
-    
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Проверка запроса и локальный план. Поиск и юридическая проверка выполняются отдельно в агентской среде."
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name, help_text in (
+        ("validate", "Проверить структуру входного JSON"),
+        ("plan", "Сформировать план без выполнения агентов и внешних запросов"),
+    ):
+        command = commands.add_parser(name, help=help_text)
+        command.add_argument("--request", required=True, type=Path, help="Путь к JSON запросу")
+        if name == "plan":
+            command.add_argument("--output", type=Path, help="Сохранить JSON; по умолчанию вывести в stdout")
+    args = parser.parse_args(argv)
     try:
-        # Инициализация оркестратора
-        orchestrator = AgentOrchestrator()
-        
-        # Пример запроса клиента
-        client_request = {
-            "purpose": "ИЖС",
-            "region": {
-                "subject": "Московская область",
-                "district": "Истринский"
-            },
-            "area": {
-                "min": 10,
-                "max": 15,
-                "unit": "соток"
-            },
-            "budget": {
-                "max": 500000,
-                "currency": "RUB"
-            },
-            "infrastructure": {
-                "city_distance_km": 50,
-                "road_access": True
-            },
-            "utilities": ["электричество", "вода"],
-            "benefits": ["многодетная_семья"],
-            "timeline": "2026-Q2"
-        }
-        
-        logger.info("\n📋 Запрос клиента:")
-        logger.info(json.dumps(client_request, indent=2, ensure_ascii=False))
-        
-        # Запуск рабочего процесса
-        logger.info("\n🚀 Запуск рабочего процесса...\n")
-        result = await orchestrator.execute_workflow(client_request)
-        
-        # Сохранение результатов
-        output_file = save_results(result)
-        
-        # Вывод итогов
-        logger.info("\n" + "="*60)
-        logger.info("✅ Рабочий процесс завершен успешно!")
-        logger.info(f"📊 Результаты сохранены в: {output_file}")
-        logger.info("="*60)
-        
-        # Вывод краткой информации
-        if result.get('status') == 'success':
-            logger.info("\n📈 Итоговая статистика:")
-            final_report = result.get('final_report', {})
-            logger.info(f"  - Этапов завершено: {final_report.get('stages_completed', 0)}")
-            logger.info(f"  - Статус: {result.get('status')}")
-        
-    except Exception as e:
-        logger.error(f"❌ Ошибка выполнения: {str(e)}", exc_info=True)
-        return 1
-    
-    return 0
+        request = load_json(args.request)
+        valid, error = validate_client_request(request)
+        if not valid:
+            raise ValueError(error)
+        if args.command == "validate":
+            result = {
+                "status": "valid",
+                "validation": "structure_only",
+                "message": "Структура корректна. Факты, права, льготы и сведения об участках не проверялись.",
+            }
+        else:
+            result = WorkflowPlanner().build_plan(request)
+            if args.output:
+                if (
+                    args.output.resolve() == args.request.resolve()
+                    or (args.output.exists() and args.output.samefile(args.request))
+                ):
+                    raise ValueError("Файл плана не должен совпадать с исходным запросом")
+                save_json(result, args.output)
+                print(f"План сохранён: {args.output}. Агенты и поиск не запускались.", file=sys.stderr)
+                return 0
+        print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+        return 0
+    except (OSError, ValueError, TypeError) as exc:
+        print(f"Ошибка: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
-    exit_code = asyncio.run(main())
-    exit(exit_code)
+    raise SystemExit(main())

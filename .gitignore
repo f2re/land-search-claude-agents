@@ -44,7 +44,12 @@ venv.bak/
 .env.*.local
 
 # Output data
-output/
+output/*
+!output/.gitkeep
+cases/
+.venv/
+.env.*
+!.env.example
 *.log
 
 # Temporary files

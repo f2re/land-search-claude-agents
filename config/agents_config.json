@@ -1,136 +1,151 @@
 {
+  "schema_version": "2.0",
+  "mode": "offline_planner",
   "agents": {
     "coordinator": {
       "id": "01_coordinator",
-      "name": "Coordinator",
-      "prompt_path": "agents/01_coordinator/prompt.md",
-      "model": "claude-3-5-sonnet-20241022",
-      "temperature": 0.3,
-      "max_tokens": 4096,
-      "role": "orchestrator"
+      "name": "Координатор",
+      "prompt_path": "agents/01_coordinator/prompt.md"
     },
     "client_interview": {
       "id": "02_client_interview",
-      "name": "Client Interview Agent",
-      "prompt_path": "agents/02_client_interview/prompt.md",
-      "model": "claude-3-5-sonnet-20241022",
-      "temperature": 0.5,
-      "max_tokens": 2048,
-      "role": "data_collector"
+      "name": "Сбор требований",
+      "prompt_path": "agents/02_client_interview/prompt.md"
     },
     "legal_analysis": {
       "id": "03_legal_analysis",
-      "name": "Legal & Regional Analysis Agent",
-      "prompt_path": "agents/03_legal_analysis/prompt.md",
-      "model": "claude-3-5-sonnet-20241022",
-      "temperature": 0.2,
-      "max_tokens": 3072,
-      "role": "analyst",
-      "tools": ["web_search"]
+      "name": "Правовой анализ",
+      "prompt_path": "agents/03_legal_analysis/prompt.md"
     },
     "land_search": {
       "id": "04_land_search",
-      "name": "Land Search & Analysis Agent",
-      "prompt_path": "agents/04_land_search/prompt.md",
-      "model": "claude-3-5-sonnet-20241022",
-      "temperature": 0.3,
-      "max_tokens": 4096,
-      "role": "searcher",
-      "tools": ["nspd_api", "web_scraping", "geocoding"]
+      "name": "Поиск кандидатов",
+      "prompt_path": "agents/04_land_search/prompt.md"
     },
     "cadastral_data": {
       "id": "05_cadastral_data",
-      "name": "Cadastral Data Agent",
-      "prompt_path": "agents/05_cadastral_data/prompt.md",
-      "model": "claude-3-5-sonnet-20241022",
-      "temperature": 0.1,
-      "max_tokens": 3072,
-      "role": "data_fetcher",
-      "tools": ["rosreestr_api", "xml_parser"]
+      "name": "Проверка сведений об участке",
+      "prompt_path": "agents/05_cadastral_data/prompt.md"
     },
     "financial_calculator": {
       "id": "06_financial_calculator",
-      "name": "Financial Calculator Agent",
-      "prompt_path": "agents/06_financial_calculator/prompt.md",
-      "model": "claude-3-5-sonnet-20241022",
-      "temperature": 0.2,
-      "max_tokens": 2048,
-      "role": "calculator",
-      "tools": ["web_scraping", "price_comparison"]
+      "name": "Расчёт расходов",
+      "prompt_path": "agents/06_financial_calculator/prompt.md"
     },
     "document_preparation": {
       "id": "07_document_preparation",
-      "name": "Document Preparation Agent",
-      "prompt_path": "agents/07_document_preparation/prompt.md",
-      "model": "claude-3-5-sonnet-20241022",
-      "temperature": 0.2,
-      "max_tokens": 4096,
-      "role": "generator",
-      "tools": ["document_templates", "pdf_generator"]
+      "name": "Черновики документов",
+      "prompt_path": "agents/07_document_preparation/prompt.md"
     }
   },
   "workflow": {
     "stages": [
       {
-        "name": "initialization",
-        "agents": ["coordinator", "client_interview"],
+        "name": "intake",
+        "agents": [
+          "coordinator",
+          "client_interview"
+        ],
         "parallel": false,
-        "description": "Инициализация системы и сбор требований клиента"
+        "depends_on": [],
+        "description": "Уточнить требования, бюджет и исходный статус заявителя.",
+        "review_gate": "Профиль заявителя без избыточных персональных данных."
       },
       {
-        "name": "legal_analysis",
-        "agents": ["legal_analysis"],
+        "name": "legal_route",
+        "agents": [
+          "legal_analysis"
+        ],
         "parallel": false,
-        "depends_on": ["initialization"],
-        "description": "Юридический анализ региона и определение льготных условий"
+        "depends_on": [
+          "intake"
+        ],
+        "description": "Выбрать возможный правовой маршрут и компетентный орган.",
+        "review_gate": "Кандидатный маршрут с источниками; ставка без подтверждения остаётся null."
       },
       {
-        "name": "search_and_data",
-        "agents": ["land_search", "cadastral_data"],
-        "parallel": true,
-        "depends_on": ["legal_analysis"],
-        "description": "Параллельный поиск участков и получение кадастровых данных"
+        "name": "land_search",
+        "agents": [
+          "land_search"
+        ],
+        "parallel": false,
+        "depends_on": [
+          "legal_route"
+        ],
+        "description": "Найти подтверждаемые кандидатные участки по доступным источникам.",
+        "review_gate": "Список кандидатов, включая пустой результат, с URL и датами проверки."
+      },
+      {
+        "name": "cadastral_review",
+        "agents": [
+          "cadastral_data"
+        ],
+        "parallel": false,
+        "depends_on": [
+          "land_search"
+        ],
+        "description": "Проверить характеристики, границы, права, ограничения и ПЗЗ каждого кандидата.",
+        "review_gate": "Карточки проверок с разделением установленных фактов и пробелов."
+      },
+      {
+        "name": "legal_confirmation",
+        "agents": [
+          "legal_analysis"
+        ],
+        "parallel": false,
+        "depends_on": [
+          "cadastral_review"
+        ],
+        "description": "Проверить применимость маршрута и порядка определения цены к конкретному участку.",
+        "review_gate": "Основание, орган, процедура и цена подтверждены либо перечислены блокеры."
       },
       {
         "name": "financial_analysis",
-        "agents": ["financial_calculator"],
+        "agents": [
+          "financial_calculator"
+        ],
         "parallel": false,
-        "depends_on": ["search_and_data"],
-        "description": "Финансовые расчеты и сравнение с рыночными ценами"
+        "depends_on": [
+          "legal_confirmation"
+        ],
+        "description": "Рассчитать известные расходы и диапазоны; отдельно перечислить неизвестные.",
+        "review_gate": "Расчёт с источниками исходных величин без гарантии скидки или доходности."
       },
       {
-        "name": "documentation",
-        "agents": ["document_preparation"],
+        "name": "document_drafts",
+        "agents": [
+          "document_preparation"
+        ],
         "parallel": false,
-        "depends_on": ["financial_analysis"],
-        "description": "Подготовка пакета документов для выкупа"
+        "depends_on": [
+          "financial_analysis"
+        ],
+        "description": "Подготовить только подходящие текущему этапу черновики и список приложений.",
+        "review_gate": "При непроверенных основаниях status=blocked/needs_verification; подача отдельно по поручению пользователя."
       },
       {
-        "name": "finalization",
-        "agents": ["coordinator"],
+        "name": "final_review",
+        "agents": [
+          "coordinator"
+        ],
         "parallel": false,
-        "depends_on": ["documentation"],
-        "description": "Финализация и составление итогового отчета"
+        "depends_on": [
+          "document_drafts"
+        ],
+        "description": "Сопоставить результаты, блокеры и следующие действия.",
+        "review_gate": "Проверяемый отчёт без объявления неисполненных этапов завершёнными."
       }
     ]
   },
-  "api_keys": {
-    "claude": "ANTHROPIC_API_KEY",
-    "nspd": "NSPD_API_KEY",
-    "rosreestr": "ROSREESTR_API_KEY",
-    "yandex_maps": "YANDEX_MAPS_API_KEY"
-  },
-  "data_sources": {
-    "consultant_plus": "https://www.consultant.ru/document/cons_doc_LAW_33773/",
-    "nspd_pkk": "https://nspd.gov.ru/map?thematic=PKK",
-    "rosreestr": "https://rosreestr.gov.ru",
-    "avito": "https://www.avito.ru",
-    "cian": "https://www.cian.ru"
+  "references": {
+    "workflow": "docs/WORKFLOW.md",
+    "legal_framework": "docs/LEGAL_FRAMEWORK.md",
+    "sources": "docs/SOURCES.md",
+    "agent_setup": "docs/AGENT_SETUP.md"
   },
   "settings": {
-    "max_retries": 3,
-    "timeout_seconds": 120,
-    "log_level": "INFO",
-    "save_intermediate_results": true
+    "execute_agents": false,
+    "external_requests": false,
+    "submit_documents": false
   }
 }
